@@ -11,7 +11,7 @@ pub struct SubscriptionAnchorInput {
     /// The sheet's name, when you have no id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sheet: Option<String>,
-    /// The sheet's id, from read_asset's workbook.metadata.sheets; it survives a rename. Omit both sheet_id and sheet for any sheet.
+    /// The sheet's id, from read_asset's workbook.metadata.sheets; it survives a rename. With neither sheet_id nor sheet, the range is the only sheet of a one-sheet spreadsheet (a sheet added later is not heard); on one with several sheets it is every sheet, does not follow rows or columns put in, and is told of each one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sheet_id: Option<i64>,
     /// The anchor's kind; a spreadsheet range is the only one today.
