@@ -41,6 +41,12 @@ pub enum ApiError {
         message: String,
         error_id: Option<String>,
     },
+    #[error("TooManyRequestsError: Rate limit exceeded - {message}")]
+    TooManyRequestsError {
+        message: String,
+        retry_after_seconds: Option<u64>,
+        limit_type: Option<String>,
+    },
     #[error("ServiceUnavailableError: {message}")]
     ServiceUnavailableError { message: String },
     #[error("GoneError: {message}")]
@@ -49,18 +55,12 @@ pub enum ApiError {
     BadGatewayError { message: String },
     #[error("ContentTooLargeError: {message}")]
     ContentTooLargeError { message: String },
-    #[error("TooManyRequestsError: Rate limit exceeded - {message}")]
-    TooManyRequestsError {
-        message: String,
-        retry_after_seconds: Option<u64>,
-        limit_type: Option<String>,
-    },
+    #[error("GatewayTimeoutError: {message}")]
+    GatewayTimeoutError { message: String },
     #[error("UnsupportedMediaTypeError: {message}")]
     UnsupportedMediaTypeError { message: String },
     #[error("NotImplementedError: {message}")]
     NotImplementedError { message: String },
-    #[error("GatewayTimeoutError: {message}")]
-    GatewayTimeoutError { message: String },
     #[error("HTTP error {status}: {message}")]
     Http { status: u16, message: String },
     #[error("Network error: {0}")]
@@ -249,6 +249,31 @@ impl ApiError {
                     error_id: None,
                 };
             }
+            429 => {
+                // Parse error body for TooManyRequestsError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::TooManyRequestsError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            retry_after_seconds: parsed
+                                .get("retryAfterSeconds")
+                                .and_then(|v| v.as_u64()),
+                            limit_type: parsed
+                                .get("limitType")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::TooManyRequestsError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    retry_after_seconds: None,
+                    limit_type: None,
+                };
+            }
             503 => {
                 // Parse error body for ServiceUnavailableError;
                 if let Some(body_str) = body {
@@ -317,29 +342,21 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }
-            429 => {
-                // Parse error body for TooManyRequestsError;
+            504 => {
+                // Parse error body for GatewayTimeoutError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::TooManyRequestsError {
+                        return Self::GatewayTimeoutError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
-                            retry_after_seconds: parsed
-                                .get("retryAfterSeconds")
-                                .and_then(|v| v.as_u64()),
-                            limit_type: parsed
-                                .get("limitType")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
-                return Self::TooManyRequestsError {
+                return Self::GatewayTimeoutError {
                     message: body.unwrap_or("Unknown error").to_string(),
-                    retry_after_seconds: None,
-                    limit_type: None,
                 };
             }
             415 => {
@@ -373,23 +390,6 @@ impl ApiError {
                     }
                 }
                 return Self::NotImplementedError {
-                    message: body.unwrap_or("Unknown error").to_string(),
-                };
-            }
-            504 => {
-                // Parse error body for GatewayTimeoutError;
-                if let Some(body_str) = body {
-                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::GatewayTimeoutError {
-                            message: parsed
-                                .get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("Unknown error")
-                                .to_string(),
-                        };
-                    }
-                }
-                return Self::GatewayTimeoutError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }

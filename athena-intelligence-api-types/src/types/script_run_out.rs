@@ -12,7 +12,7 @@ pub struct ScriptRunOut {
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
     pub created_at: DateTime<FixedOffset>,
-    /// Whether the caller may read this run's output, logs and error message: the person who started it, or a viewer of the automation whose step did
+    /// Whether the caller may read this run's output, logs and error message: the person who started it, or, for a run an automation's step started, someone who may read that step's output on the automation's run
     #[serde(default)]
     pub details_visible: bool,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -18,6 +18,8 @@ pub enum CreatableAssetType {
     Figure,
     WordDocument,
     Presentation,
+    Graphic,
+    MotionGraphic,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -38,6 +40,8 @@ impl Serialize for CreatableAssetType {
             Self::Figure => serializer.serialize_str("figure"),
             Self::WordDocument => serializer.serialize_str("word_document"),
             Self::Presentation => serializer.serialize_str("presentation"),
+            Self::Graphic => serializer.serialize_str("graphic"),
+            Self::MotionGraphic => serializer.serialize_str("motion_graphic"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -59,6 +63,8 @@ impl<'de> Deserialize<'de> for CreatableAssetType {
             "figure" => Ok(Self::Figure),
             "word_document" => Ok(Self::WordDocument),
             "presentation" => Ok(Self::Presentation),
+            "graphic" => Ok(Self::Graphic),
+            "motion_graphic" => Ok(Self::MotionGraphic),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -79,6 +85,8 @@ impl fmt::Display for CreatableAssetType {
             Self::Figure => write!(f, "figure"),
             Self::WordDocument => write!(f, "word_document"),
             Self::Presentation => write!(f, "presentation"),
+            Self::Graphic => write!(f, "graphic"),
+            Self::MotionGraphic => write!(f, "motion_graphic"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

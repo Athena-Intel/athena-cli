@@ -28,6 +28,59 @@ impl UsersClient {
             .await
     }
 
+    /// The small settings the caller has kept in one app built on Athena (an application, an app on a computer, a user interface): every key they set there, with its value and when they set it. An app they have set nothing in answers an empty object. The settings are those of the user the credential signs in, never one the request names: no request can name another person. The app is whichever the path names among the apps that person may open; the credential does not say which app is calling. Not a place for secrets: never store a password, a token or a key here. A value is not sealed at rest and is returned as stored to any client signed in as the person.
+    ///
+    /// # Arguments
+    ///
+    /// * `asset_id` - The app's asset id: an application, a computer or a user interface.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    pub async fn me_app_preferences(
+        &self,
+        asset_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<AppPreferencesResponseOut, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("api/v0/me/app-preferences/{}", asset_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Set and remove the caller's small settings in one app built on Athena, and answer what they hold there after the write. The request is applied whole or not at all. The last writer wins per key by changed_at (never later than the server's clock): a key whose stored change is the same or newer is left as it is, which is not an error. A removed key is gone, so setting it again later stores it whatever its changed_at. Limits: A key is 1 to 64 characters: a lowercase letter or digit first, then lowercase letters, digits, dots, underscores or hyphens. A value is JSON of at most 4096 bytes serialized; at most 32 keys in one request and 64 per person in one app after it. The settings are those of the user the credential signs in, never one the request names: no request can name another person. The app is whichever the path names among the apps that person may open; the credential does not say which app is calling. Not a place for secrets: never store a password, a token or a key here. A value is not sealed at rest and is returned as stored to any client signed in as the person.
+    ///
+    /// # Arguments
+    ///
+    /// * `asset_id` - The app's asset id: an application, a computer or a user interface.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    pub async fn set_me_app_preferences(
+        &self,
+        asset_id: &str,
+        request: &SetAppPreferencesRequestIn,
+        options: Option<RequestOptions>,
+    ) -> Result<AppPreferencesResponseOut, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PUT,
+                &format!("api/v0/me/app-preferences/{}", asset_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
     /// The caller's email preferences for agent-sent mail in their current workspace: the domains and specific addresses they have approved as recipients, plus their custom drafting instruction. Built for computer-asset apps that compose or send email on the user's behalf, so they apply the same recipient policy the chat email tools enforce — a recipient is approved when its full address is in `approved_emails` or its domain is in `approved_domains` (both compared case-insensitively). Read-only: the policy is edited from Settings → Email & Meetings (`manage_url`).
     ///
     /// # Arguments

@@ -14,6 +14,9 @@ pub struct InvokeToolResponseOut {
     /// Wall-clock execution time.
     #[serde(default)]
     pub execution_time_ms: i64,
+    /// For a tool counted per person (people search): what the caller has used and has left after this call. Null for every other tool.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub person_limit: Option<PersonLimitOut>,
     /// Value the tool returned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<serde_json::Value>,
@@ -34,6 +37,7 @@ impl InvokeToolResponseOut {
 pub struct InvokeToolResponseOutBuilder {
     error: Option<String>,
     execution_time_ms: Option<i64>,
+    person_limit: Option<PersonLimitOut>,
     result: Option<serde_json::Value>,
     success: Option<bool>,
     tool_id: Option<String>,
@@ -47,6 +51,11 @@ impl InvokeToolResponseOutBuilder {
 
     pub fn execution_time_ms(mut self, value: i64) -> Self {
         self.execution_time_ms = Some(value);
+        self
+    }
+
+    pub fn person_limit(mut self, value: PersonLimitOut) -> Self {
+        self.person_limit = Some(value);
         self
     }
 
@@ -74,6 +83,7 @@ impl InvokeToolResponseOutBuilder {
         Ok(InvokeToolResponseOut {
             error: self.error,
             execution_time_ms: self.execution_time_ms.ok_or_else(|| BuildError::missing_field("execution_time_ms"))?,
+            person_limit: self.person_limit,
             result: self.result,
             success: self.success.ok_or_else(|| BuildError::missing_field("success"))?,
             tool_id: self.tool_id.ok_or_else(|| BuildError::missing_field("tool_id"))?,

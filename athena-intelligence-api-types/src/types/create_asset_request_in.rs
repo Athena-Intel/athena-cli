@@ -7,7 +7,7 @@ pub struct CreateAssetRequestIn {
     /// collab_agent only. Initial agent configuration. Created as a draft; publish it with POST /api/v0/assets/{asset_id}/publish.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agent_config: Option<PublicCollabAgentConfigIn>,
-    /// Type of asset to create. Supported types: 'spreadsheet' (or 'sheet'), 'document' (or 'doc'), 'folder', 'database' (or 'db'), 'computer', 'generic_doc', 'user_interface' (or 'ui'), 'skill', 'collab_agent' (or 'agent'), 'figure', 'word_document' (or 'word'), 'presentation' (or 'deck'). 'document' is Athena's rich-text document; a Word document is 'word_document'.
+    /// Type of asset to create. Supported types: 'spreadsheet' (or 'sheet'), 'document' (or 'doc'), 'folder', 'database' (or 'db'), 'computer', 'generic_doc', 'user_interface' (or 'ui'), 'skill', 'collab_agent' (or 'agent'), 'figure', 'word_document' (or 'word'), 'presentation' (or 'deck'), 'graphic' (a blank vector graphic; not available yet: refused with 403), 'motion_graphic' (animated layers on a timeline, made only by an agent's run and refused with 403 to any other caller; not generally available yet: only app.athenaintel.com opens one). 'document' is Athena's rich-text document; a Word document is 'word_document'.
     pub asset_type: CreatableAssetType,
     /// Computer only. vCPU count. Defaults to the template's default. Must be a size the environment's computer resource policy offers; sizes other than the template default require an admin.
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -11,6 +11,10 @@ pub struct SaveAssetRequest {
     pub parent_folder_id: Option<String>,
     #[serde(skip)]
     pub workspace_id: Option<String>,
+    #[serde(skip)]
+    pub asset_id: Option<String>,
+    #[serde(skip)]
+    pub based_on_sha256: Option<String>,
 }
 impl SaveAssetRequest {
     pub fn to_multipart(self) -> reqwest::multipart::Form {
@@ -39,6 +43,8 @@ pub struct SaveAssetRequestBuilder {
     file: Option<Vec<u8>>,
     parent_folder_id: Option<String>,
     workspace_id: Option<String>,
+    asset_id: Option<String>,
+    based_on_sha256: Option<String>,
 }
 
 impl SaveAssetRequestBuilder {
@@ -57,6 +63,16 @@ impl SaveAssetRequestBuilder {
         self
     }
 
+    pub fn asset_id(mut self, value: impl Into<String>) -> Self {
+        self.asset_id = Some(value.into());
+        self
+    }
+
+    pub fn based_on_sha256(mut self, value: impl Into<String>) -> Self {
+        self.based_on_sha256 = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`SaveAssetRequest`].
     /// This method will fail if any of the following fields are not set:
     /// - [`file`](SaveAssetRequestBuilder::file)
@@ -65,6 +81,8 @@ impl SaveAssetRequestBuilder {
             file: self.file.ok_or_else(|| BuildError::missing_field("file"))?,
             parent_folder_id: self.parent_folder_id,
             workspace_id: self.workspace_id,
+            asset_id: self.asset_id,
+            based_on_sha256: self.based_on_sha256,
         })
     }
 }

@@ -10,7 +10,7 @@ pub struct ScriptCreateRequestIn {
     /// Folder to create the script in (workspace root if omitted)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_folder_id: Option<String>,
-    /// The entrypoint's source, seeded into the script's collaborative document; the language's one-line starter when omitted. The script reads its arguments from the JSON file named by $ATHENA_ARGS_PATH and writes its JSON result to $ATHENA_OUTPUT_PATH
+    /// The entrypoint's source, seeded into the script's collaborative document. A source given here runs as a program: it reads its arguments from the JSON file named by $ATHENA_ARGS_PATH and writes its JSON result to $ATHENA_OUTPUT_PATH. Omitted, the script starts from the language's starter; for python that is a function, main, called with the run's arguments, and what it returns is the result
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Title of the script; 'Untitled Script' when omitted

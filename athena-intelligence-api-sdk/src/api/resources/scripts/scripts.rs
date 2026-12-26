@@ -13,7 +13,7 @@ impl ScriptsClient {
         })
     }
 
-    /// Create a script asset — code that runs with no model — in the caller's workspace (or the given one), optionally inside a folder and seeded with its source. The contract (language, entrypoint, args schema, timeout) starts at the language's defaults. Scripts are admin-only and workspace-enrolled while Automations are internal: a denial is a 403 whose detail.reason is not_provisioned, not_permitted or workspace_not_enrolled.
+    /// Create a script asset — code that runs with no model — in the caller's workspace (or the given one), optionally inside a folder and seeded with its source. The contract (language, entrypoint, args schema, timeout) starts at the language's defaults. Scripts are open to Athena staff only for now, in a workspace enrolled in Automations where they are provisioned: a denial is a 403 whose detail.reason is not_provisioned, not_permitted, workspace_not_enrolled or staff_only.
     ///
     /// # Arguments
     ///
@@ -38,7 +38,7 @@ impl ScriptsClient {
             .await
     }
 
-    /// Read one run of a script: status, exit code, timing, and — for the person who started it, or a viewer of the automation whose step did — its output and error message.
+    /// Read one run of a script: status, exit code, timing, and — for the person who started it, or, for a run an automation's step started, someone who may read that step's output on the automation's run — its output and error message.
     ///
     /// # Arguments
     ///
@@ -64,7 +64,7 @@ impl ScriptsClient {
             .await
     }
 
-    /// What a run printed — its stdout and stderr tails, as stored when it settled, up to 1 MiB together; empty streams when it printed nothing or has not settled. Only for the person who started the run, or a viewer of the automation whose step did: anyone else is 403 with detail.code = SCRIPT_RUN_DETAILS_FORBIDDEN.
+    /// What a run printed — its stdout and stderr tails, as stored when it settled, up to 1 MiB together; empty streams when it printed nothing or has not settled. Only for the person who started the run, or, for a run an automation's step started, someone who may read that step's output on the automation's run: anyone else is 403 with detail.code = SCRIPT_RUN_DETAILS_FORBIDDEN.
     ///
     /// # Arguments
     ///
@@ -90,7 +90,7 @@ impl ScriptsClient {
             .await
     }
 
-    /// A settled run's whole output — the full JSON even when GET /scripts/runs/{run_id} carries a preview (output_truncated); null for a run that wrote none or has not settled. Only for the person who started the run, or a viewer of the automation whose step did: anyone else is 403 with detail.code = SCRIPT_RUN_DETAILS_FORBIDDEN.
+    /// A settled run's whole output — the full JSON even when GET /scripts/runs/{run_id} carries a preview (output_truncated); null for a run that wrote none or has not settled. Only for the person who started the run, or, for a run an automation's step started, someone who may read that step's output on the automation's run: anyone else is 403 with detail.code = SCRIPT_RUN_DETAILS_FORBIDDEN.
     ///
     /// # Arguments
     ///
@@ -116,7 +116,7 @@ impl ScriptsClient {
             .await
     }
 
-    /// Run the script's newest saved version (its live source when it has none) as the caller, in a fresh sandbox with no secrets. Needs VIEW on the script. Answers at once with the queued run; poll GET /scripts/runs/{run_id} for its status and output. The args are validated against the script's args_schema first: a refusal is 400 with detail.code = SCRIPT_RUN_REFUSED, detail.reason = the executor's code and detail.issues[] naming each problem's path and message. Send an Idempotency-Key header to make the request safe to retry: the same key from the same caller for the same script answers the run it started, whatever the body says. A run that was claimed but could not be handed to the worker is settled sandbox_unavailable and answered 503.
+    /// Run the script's newest saved version (its live source when it has none) as the caller, in a fresh sandbox with no secrets. Needs VIEW on the script. Answers at once with the queued run; poll GET /scripts/runs/{run_id} for its status and output. The args of a script run as a program are validated against its args_schema first (a script whose entrypoint names a function answers a wrong argument with its own error, on the run): a refusal is 400 with detail.code = SCRIPT_RUN_REFUSED, detail.reason = the executor's code and detail.issues[] naming each problem's path and message. Send an Idempotency-Key header to make the request safe to retry: the same key from the same caller for the same script with the same args answers the run it started. The same key with other args is refused (400, detail.reason = idempotency_key_conflict) and starts nothing: use a new key for a new input. The args are compared after validation has filled their defaults, so the order of keys, a default left out and 1 against 1.0 make no difference. A run that was claimed but could not be handed to the worker is settled sandbox_unavailable and answered 503.
     ///
     /// # Arguments
     ///

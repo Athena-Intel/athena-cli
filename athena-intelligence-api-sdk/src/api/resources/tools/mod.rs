@@ -10,6 +10,8 @@ pub mod calendar;
 pub use calendar::CalendarClient;
 pub mod email;
 pub use email::EmailClient;
+pub mod media_generation;
+pub use media_generation::MediaGenerationClient;
 pub mod olympus_drive;
 pub use olympus_drive::OlympusDriveClient;
 pub mod sheets;
@@ -19,18 +21,19 @@ pub use structured_data_extractor::StructuredDataExtractorClient;
 pub mod system_operations;
 pub use system_operations::SystemOperationsClient;
 pub mod tasks;
-pub use tasks::TasksClient;
+pub use tasks::TasksClient2;
 pub struct ToolsClient {
     pub http_client: HttpClient,
     pub agent_identity: AgentIdentityClient,
     pub asset_graph: AssetGraphClient,
     pub calendar: CalendarClient,
     pub email: EmailClient,
+    pub media_generation: MediaGenerationClient,
     pub olympus_drive: OlympusDriveClient,
     pub sheets: SheetsClient,
     pub structured_data_extractor: StructuredDataExtractorClient,
     pub system_operations: SystemOperationsClient,
-    pub tasks: TasksClient,
+    pub tasks: TasksClient2,
 }
 
 impl ToolsClient {
@@ -41,11 +44,12 @@ impl ToolsClient {
             asset_graph: AssetGraphClient::new(config.clone())?,
             calendar: CalendarClient::new(config.clone())?,
             email: EmailClient::new(config.clone())?,
+            media_generation: MediaGenerationClient::new(config.clone())?,
             olympus_drive: OlympusDriveClient::new(config.clone())?,
             sheets: SheetsClient::new(config.clone())?,
             structured_data_extractor: StructuredDataExtractorClient::new(config.clone())?,
             system_operations: SystemOperationsClient::new(config.clone())?,
-            tasks: TasksClient::new(config.clone())?,
+            tasks: TasksClient2::new(config.clone())?,
         })
     }
 
@@ -246,11 +250,14 @@ impl ToolsClient {
     /// Returns `columns`, an optional `index`, and `data` rows (pandas "split"
     /// orientation) for an asset the caller can read: an Athena spreadsheet, a
     /// file-backed live spreadsheet (SharePoint, OneDrive, Drive, iManage), or an
-    /// uploaded CSV, Excel or Parquet file. `row_limit` caps the rows returned,
-    /// `columns` selects columns by name or position, `sheet_name` picks the sheet
-    /// of an Excel file (the first by default), and `separator` sets the delimiter
-    /// of a CSV file. Any other asset type is a 415; a file the parser cannot read
-    /// is a 500 carrying the parser's message.
+    /// uploaded CSV, TSV, Excel or Parquet file. `row_limit` caps the rows
+    /// returned, `columns` selects columns by name or position, `sheet_name` picks
+    /// the sheet of an Excel file (the first by default), and `separator` sets the
+    /// delimiter of a CSV file (a TSV file is always read tab-separated). A CSV or
+    /// TSV whose rows have different numbers of fields, such as a multi-section
+    /// export, is read whole: every row is padded with empty cells to the widest
+    /// row, and the first row is the header. Any other asset type is a 415; a file
+    /// the parser cannot read is a 500 carrying the parser's message.
     ///
     /// # Arguments
     ///
@@ -312,12 +319,14 @@ impl ToolsClient {
             .await
     }
 
-    /// Save a file as an asset in the target workspace.
+    /// Save a file as an asset in the target workspace. Send the file as the multipart form field `file`. `parent_folder_id` and `workspace_id` are optional and may be sent either as query parameters or as multipart form fields next to `file`; sent both ways, the two values must match (a 400 otherwise). The asset is saved into `workspace_id` (default: the caller's current workspace) and filed into `parent_folder_id` (default: the caller's default folder), which must be a folder in that workspace the caller can edit. A graphic's file (.vectorcraft) makes no graphic yet: sent by a caller who may create graphics it is refused (422) and not stored, and sent by anyone else it is saved as the file it is. To save over an existing graphic that has a saved file instead of creating an asset, send `asset_id` (and `based_on_sha256`, the save the file was changed from), as query parameters or form fields.
     ///
     /// # Arguments
     ///
     /// * `parent_folder_id` - Identifier of the folder into which the asset should be saved
     /// * `workspace_id` - Identifier of the workspace to save the asset into. Defaults to the caller's current workspace. The caller must be a member of the specified workspace.
+    /// * `asset_id` - Save over an existing graphic instead of creating an asset: the identifier of a graphic the caller can edit. The file must be a graphic's file (.vectorcraft) and becomes the graphic's current save. Only an agent's run acting for a person saves over one; any other caller is refused (403). Only a graphic that already has a saved file takes one; any other is refused (409). Cannot be combined with `parent_folder_id`. Sent with `workspace_id`, the graphic must be in that workspace (a 400 otherwise). Any other asset type is refused (404).
+    /// * `based_on_sha256` - Only with `asset_id`: the lowercase hex SHA-256 of the graphic's save the file was changed from (the file its download answered). When it is not the graphic's current save, or is left out, nothing is written and the request is refused (409).
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -336,6 +345,8 @@ impl ToolsClient {
                 QueryBuilder::new()
                     .serialize("parent_folder_id", request.parent_folder_id.clone())
                     .serialize("workspace_id", request.workspace_id.clone())
+                    .serialize("asset_id", request.asset_id.clone())
+                    .serialize("based_on_sha256", request.based_on_sha256.clone())
                     .build(),
                 options,
             )
