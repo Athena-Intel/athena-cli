@@ -5,7 +5,7 @@ use super::*;
 /// Run a script's newest saved version as the caller.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct ScriptRunRequestIn {
-    /// The arguments object, validated against the script's args_schema with its defaults filled in; omit it for a script that takes none
+    /// The arguments object. For a script run as a program it is validated against the script's args_schema with its defaults filled in; a script whose entrypoint names a function (main.py:main) is called with it, and the function's own defaults stand. Omit it for a script that takes none
     #[serde(skip_serializing_if = "Option::is_none")]
     pub args: Option<HashMap<String, serde_json::Value>>,
 }

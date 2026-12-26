@@ -4,7 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct DatabaseSqlRequest {
-    /// SQL statement to execute
+    /// SQL to execute. Several statements run in order as one query, and the response is the last one's result alone.
     #[serde(default)]
     pub sql: String,
 }

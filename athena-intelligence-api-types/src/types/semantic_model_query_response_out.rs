@@ -32,7 +32,7 @@ pub struct SemanticModelQueryResponseOut {
     /// For a lakehouse-backed model, the Iceberg snapshot of each source table the returned rows reflect; empty for models over other engines and when the rows were computed before a source table's latest commit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_snapshots: Option<Vec<SemanticModelSourceSnapshotOut>>,
-    /// True when the query produced more rows than 'limit' and the result was cut; raise 'limit' or add filters to see the rest
+    /// True when the query produced more rows than 'limit' and the result was cut; raise 'limit' (up to 5000) or add filters to see the rest
     #[serde(skip_serializing_if = "Option::is_none")]
     pub truncated: Option<bool>,
 }

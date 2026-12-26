@@ -10,7 +10,7 @@ pub struct SemanticModelQueryRequestIn {
     /// Optional filters
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filters: Option<Vec<HashMap<String, serde_json::Value>>>,
-    /// Maximum rows to return (default 100). When the result was cut at this limit the response sets "truncated": true.
+    /// Maximum rows to return (1-5000, default 100). When the result was cut at this limit the response sets "truncated": true.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
     /// List of measure identifiers, e.g. ["orders.total_revenue"]

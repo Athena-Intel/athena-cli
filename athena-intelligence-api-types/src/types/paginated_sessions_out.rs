@@ -14,6 +14,9 @@ pub struct PaginatedSessionsOut {
     /// Maximum number of sessions returned in this response (1-500)
     #[serde(default)]
     pub limit: i64,
+    /// True when the request's needs_you_only filter was applied: every item is a session the caller started that needs them. A server that predates the filter sends no such field and lists every session, so a client that asked for the filter keeps a page only when this is true.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub needs_you_only: Option<bool>,
     /// Offset value to use for the next page request, null if no more pages
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_offset: Option<i64>,
@@ -37,6 +40,7 @@ pub struct PaginatedSessionsOutBuilder {
     has_more: Option<bool>,
     items: Option<Vec<SessionOut>>,
     limit: Option<i64>,
+    needs_you_only: Option<bool>,
     next_offset: Option<i64>,
     offset: Option<i64>,
     total: Option<i64>,
@@ -55,6 +59,11 @@ impl PaginatedSessionsOutBuilder {
 
     pub fn limit(mut self, value: i64) -> Self {
         self.limit = Some(value);
+        self
+    }
+
+    pub fn needs_you_only(mut self, value: bool) -> Self {
+        self.needs_you_only = Some(value);
         self
     }
 
@@ -85,6 +94,7 @@ impl PaginatedSessionsOutBuilder {
             has_more: self.has_more.ok_or_else(|| BuildError::missing_field("has_more"))?,
             items: self.items.ok_or_else(|| BuildError::missing_field("items"))?,
             limit: self.limit.ok_or_else(|| BuildError::missing_field("limit"))?,
+            needs_you_only: self.needs_you_only,
             next_offset: self.next_offset,
             offset: self.offset.ok_or_else(|| BuildError::missing_field("offset"))?,
             total: self.total.ok_or_else(|| BuildError::missing_field("total"))?,

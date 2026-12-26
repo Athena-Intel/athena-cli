@@ -123,6 +123,8 @@ impl DatabasesClient {
 
     /// Insert one or more rows into a table.
     ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
+    ///
     /// # Arguments
     ///
     /// * `options` - Additional request options such as headers, timeout, etc.
@@ -163,6 +165,8 @@ impl DatabasesClient {
     /// - `?column=is.null` - IS NULL
     ///
     /// **Safety:** Filters are required by default to prevent accidental bulk deletes. To delete all rows intentionally, pass `?force=true`.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///
@@ -207,6 +211,8 @@ impl DatabasesClient {
     /// - `?column=is.null` - IS NULL
     ///
     /// **Safety:** Filters are required by default to prevent accidental bulk updates. To update all rows intentionally, pass `?force=true`.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///
@@ -318,6 +324,10 @@ impl DatabasesClient {
     }
 
     /// Execute a SQL statement against the database. SELECT queries return columns and rows. Non-SELECT statements (CREATE, INSERT, UPDATE, DELETE, ALTER, DROP, etc.) return execution statuses.
+    ///
+    /// **Several statements in one request** run in order as one query, and the response is the last one's result alone. A transaction still open after the last statement is rolled back, so what ran in it is not kept: send `COMMIT` in the same request to keep it. The response's `notes` says both.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///
