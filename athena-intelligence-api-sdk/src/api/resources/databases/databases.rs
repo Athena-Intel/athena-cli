@@ -123,6 +123,8 @@ impl DatabasesClient {
 
     /// Insert one or more rows into a table.
     ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
+    ///
     /// # Arguments
     ///
     /// * `options` - Additional request options such as headers, timeout, etc.
@@ -162,11 +164,14 @@ impl DatabasesClient {
     /// - `?column=in.(a,b,c)` - IN list
     /// - `?column=is.null` - IS NULL
     ///
-    /// **Safety:** Filters are required by default to prevent accidental bulk deletes. To delete all rows intentionally, pass `?force=true`.
+    /// **Safety:** Filters are required by default to prevent accidental bulk deletes. To delete all rows intentionally, pass `?force=true&expected_rows=<n>`, where `<n>` is how many rows the table has. The request runs only when that is the table's exact row count; otherwise it is refused, nothing changes, and the answer says how many rows it would have reached.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///
-    /// * `force` - Set to true to delete all rows (required when no filters provided)
+    /// * `force` - Set to true, with expected_rows, to delete all rows (both are required when no filters are provided)
+    /// * `expected_rows` - How many rows the table has. Only for a request with force=true and no filters, which runs only when this is the exact count
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -186,6 +191,7 @@ impl DatabasesClient {
                 Some(serde_json::to_value(&request.body).map_err(ApiError::Serialization)?),
                 QueryBuilder::new()
                     .bool("force", request.force.clone())
+                    .serialize("expected_rows", request.expected_rows.clone())
                     .build(),
                 options,
             )
@@ -206,11 +212,14 @@ impl DatabasesClient {
     /// - `?column=in.(a,b,c)` - IN list
     /// - `?column=is.null` - IS NULL
     ///
-    /// **Safety:** Filters are required by default to prevent accidental bulk updates. To update all rows intentionally, pass `?force=true`.
+    /// **Safety:** Filters are required by default to prevent accidental bulk updates. To update all rows intentionally, pass `?force=true&expected_rows=<n>`, where `<n>` is how many rows the table has. The request runs only when that is the table's exact row count; otherwise it is refused, nothing changes, and the answer says how many rows it would have reached.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///
-    /// * `force` - Set to true to update all rows (required when no filters provided)
+    /// * `force` - Set to true, with expected_rows, to update all rows (both are required when no filters are provided)
+    /// * `expected_rows` - How many rows the table has. Only for a request with force=true and no filters, which runs only when this is the exact count
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -230,6 +239,7 @@ impl DatabasesClient {
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 QueryBuilder::new()
                     .bool("force", request.force.clone())
+                    .serialize("expected_rows", request.expected_rows.clone())
                     .build(),
                 options,
             )
@@ -318,6 +328,10 @@ impl DatabasesClient {
     }
 
     /// Execute a SQL statement against the database. SELECT queries return columns and rows. Non-SELECT statements (CREATE, INSERT, UPDATE, DELETE, ALTER, DROP, etc.) return execution statuses.
+    ///
+    /// **Several statements in one request** run in order as one query, and the response is the last one's result alone. A transaction still open after the last statement is rolled back, so what ran in it is not kept: send `COMMIT` in the same request to keep it. The response's `notes` says both.
+    ///
+    /// **Sending it again is up to you.** The SDKs do not repeat this request by themselves, because a change sent twice can be made twice. After a 429, or a 503 that says the database is starting, suspended or busy, wait for `Retry-After` and send it again. When the answer says it is not known whether it took effect, check the data before repeating it. (The TypeScript SDK up to 4.3.2373 does repeat it, after a 408, a 429 or a 5xx: pass `maxRetries: 0`.)
     ///
     /// # Arguments
     ///

@@ -5,7 +5,7 @@ use super::*;
 /// A single comment within a comment thread on an asset.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct AssetComment {
-    /// Raw rich-text (TipTap JSON) content of the comment
+    /// The comment's content as it is stored: markdown, with a mention as a `[@Name](mention://...)` link. A comment written before comments were markdown holds a TipTap document as JSON (an object whose `type` is `doc`).
     #[serde(default)]
     pub content_json: String,
     /// ISO 8601 timestamp when the comment was created

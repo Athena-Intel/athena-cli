@@ -28,6 +28,9 @@ pub struct SearchAssetsInput {
     /// Offset for pagination (defaults to 0).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<i64>,
+    /// Asset id of a drive, a folder or a project: only what is inside it, at any depth, that you may open. For a project, that is what is linked into it and what those folders and drives hold. Omit it to search everywhere.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place_id: Option<String>,
     /// Sort direction, either 'asc' or 'desc'.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sort_direction: Option<String>,
@@ -68,6 +71,7 @@ pub struct SearchAssetsInputBuilder {
     limit: Option<i64>,
     not_types: Option<Vec<String>>,
     offset: Option<i64>,
+    place_id: Option<String>,
     sort_direction: Option<String>,
     sort_field: Option<String>,
     tags: Option<Vec<String>>,
@@ -118,6 +122,11 @@ impl SearchAssetsInputBuilder {
         self
     }
 
+    pub fn place_id(mut self, value: impl Into<String>) -> Self {
+        self.place_id = Some(value.into());
+        self
+    }
+
     pub fn sort_direction(mut self, value: impl Into<String>) -> Self {
         self.sort_direction = Some(value.into());
         self
@@ -164,6 +173,7 @@ impl SearchAssetsInputBuilder {
             limit: self.limit,
             not_types: self.not_types,
             offset: self.offset,
+            place_id: self.place_id,
             sort_direction: self.sort_direction,
             sort_field: self.sort_field,
             tags: self.tags,

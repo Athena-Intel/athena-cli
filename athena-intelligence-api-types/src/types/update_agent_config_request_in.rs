@@ -19,6 +19,9 @@ pub struct UpdateAgentConfigRequestIn {
     /// Whether the agent can be used as a sub-agent
     #[serde(skip_serializing_if = "Option::is_none")]
     pub can_be_subagent: Option<bool>,
+    /// Channel settings, by channel or mode id, in the shape GET /api/v0/assets/{asset_id}/agent-config returns them under channel_overrides: the fields the channel overrides, by their camelCase keys, plus systemPrompt for the channel's own prompt. A field set to a value overrides the agent's for that channel; a field set to null goes back to inheriting it; a field left out keeps its value; a channel set to null drops everything it overrides, its prompt included. The voice model of voice in chat is {"default_voice": {"model": "<id>"}}, one of the choices the GET lists for it. Phone calls and meetings run the deployment's voice model where it sets one, which cannot be set per agent: a model their channel takes is stored, not applied, and reported under warnings; any other is refused with 422 naming the deployment's model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_overrides: Option<HashMap<String, Option<HashMap<String, serde_json::Value>>>>,
     /// Allow @-mentioning the agent in an asset's comments pane
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comments_pane_enabled: Option<bool>,
@@ -103,9 +106,15 @@ pub struct UpdateAgentConfigRequestIn {
     /// The instructions the agent follows (markdown); replaces the whole prompt
     #[serde(skip_serializing_if = "Option::is_none")]
     pub system_prompt: Option<String>,
+    /// Whether the Slack status is written for each message in the tone of thinking_verbs (on by default)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_thinking_verbs: Option<bool>,
     /// Sampling temperature override
     #[serde(skip_serializing_if = "Option::is_none")]
     pub temperature: Option<f64>,
+    /// Status lines Slack rotates while the agent works
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thinking_verbs: Option<Vec<String>>,
     /// Toolkit IDs the agent can use; replaces the list
     #[serde(skip_serializing_if = "Option::is_none")]
     pub toolkits: Option<Vec<String>>,
@@ -137,6 +146,7 @@ pub struct UpdateAgentConfigRequestInBuilder {
     available_toolkits: Option<Vec<String>>,
     blacklisted_tools: Option<Vec<String>>,
     can_be_subagent: Option<bool>,
+    channel_overrides: Option<HashMap<String, Option<HashMap<String, serde_json::Value>>>>,
     comments_pane_enabled: Option<bool>,
     context_injection: Option<bool>,
     description: Option<String>,
@@ -165,7 +175,9 @@ pub struct UpdateAgentConfigRequestInBuilder {
     sub_agents: Option<Vec<String>>,
     suggestions: Option<Vec<HashMap<String, serde_json::Value>>>,
     system_prompt: Option<String>,
+    task_thinking_verbs: Option<bool>,
     temperature: Option<f64>,
+    thinking_verbs: Option<Vec<String>>,
     toolkits: Option<Vec<String>>,
     tools: Option<Vec<String>>,
     voice_enabled: Option<bool>,
@@ -196,6 +208,11 @@ impl UpdateAgentConfigRequestInBuilder {
 
     pub fn can_be_subagent(mut self, value: bool) -> Self {
         self.can_be_subagent = Some(value);
+        self
+    }
+
+    pub fn channel_overrides(mut self, value: HashMap<String, Option<HashMap<String, serde_json::Value>>>) -> Self {
+        self.channel_overrides = Some(value);
         self
     }
 
@@ -339,8 +356,18 @@ impl UpdateAgentConfigRequestInBuilder {
         self
     }
 
+    pub fn task_thinking_verbs(mut self, value: bool) -> Self {
+        self.task_thinking_verbs = Some(value);
+        self
+    }
+
     pub fn temperature(mut self, value: f64) -> Self {
         self.temperature = Some(value);
+        self
+    }
+
+    pub fn thinking_verbs(mut self, value: Vec<String>) -> Self {
+        self.thinking_verbs = Some(value);
         self
     }
 
@@ -377,6 +404,7 @@ impl UpdateAgentConfigRequestInBuilder {
             available_toolkits: self.available_toolkits,
             blacklisted_tools: self.blacklisted_tools,
             can_be_subagent: self.can_be_subagent,
+            channel_overrides: self.channel_overrides,
             comments_pane_enabled: self.comments_pane_enabled,
             context_injection: self.context_injection,
             description: self.description,
@@ -405,7 +433,9 @@ impl UpdateAgentConfigRequestInBuilder {
             sub_agents: self.sub_agents,
             suggestions: self.suggestions,
             system_prompt: self.system_prompt,
+            task_thinking_verbs: self.task_thinking_verbs,
             temperature: self.temperature,
+            thinking_verbs: self.thinking_verbs,
             toolkits: self.toolkits,
             tools: self.tools,
             voice_enabled: self.voice_enabled,

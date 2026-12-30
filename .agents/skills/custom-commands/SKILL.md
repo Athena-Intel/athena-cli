@@ -65,22 +65,35 @@ with the following sub-clients:
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `client.agents` | `athena_intelligence_api_sdk::api::AgentsClient` | agents operations |
+| `client.general` | `athena_intelligence_api_sdk::api::GeneralClient` | general operations |
 | `client.aop` | `athena_intelligence_api_sdk::api::AopClient` | aop operations |
 | `client.approvals` | `athena_intelligence_api_sdk::api::ApprovalsClient` | approvals operations |
 | `client.assets` | `athena_intelligence_api_sdk::api::AssetsClient` | assets operations |
 | `client.automations` | `athena_intelligence_api_sdk::api::AutomationsClient` | automations operations |
+| `client.bundles` | `athena_intelligence_api_sdk::api::BundlesClient` | bundles operations |
 | `client.capabilities` | `athena_intelligence_api_sdk::api::CapabilitiesClient` | capabilities operations |
 | `client.collab_agents` | `athena_intelligence_api_sdk::api::CollabAgentsClient` | collab_agents operations |
 | `client.computer` | `athena_intelligence_api_sdk::api::ComputerClient` | computer operations |
+| `client.pull_requests` | `athena_intelligence_api_sdk::api::PullRequestsClient` | pull_requests operations |
+| `client.connectors` | `athena_intelligence_api_sdk::api::ConnectorsClient` | connectors operations |
+| `client.dashboards` | `athena_intelligence_api_sdk::api::DashboardsClient` | dashboards operations |
 | `client.databases` | `athena_intelligence_api_sdk::api::DatabasesClient` | databases operations |
 | `client.events` | `athena_intelligence_api_sdk::api::EventsClient` | events operations |
+| `client.grids` | `athena_intelligence_api_sdk::api::GridsClient` | grids operations |
 | `client.system` | `athena_intelligence_api_sdk::api::SystemClient` | system operations |
+| `client.lakehouse_namespaces` | `athena_intelligence_api_sdk::api::LakehouseNamespacesClient` | lakehouse_namespaces operations |
+| `client.mcp_servers` | `athena_intelligence_api_sdk::api::McpServersClient` | mcp_servers operations |
 | `client.users` | `athena_intelligence_api_sdk::api::UsersClient` | users operations |
+| `client.favorites` | `athena_intelligence_api_sdk::api::FavoritesClient` | favorites operations |
+| `client.recents` | `athena_intelligence_api_sdk::api::RecentsClient` | recents operations |
 | `client.meetings` | `athena_intelligence_api_sdk::api::MeetingsClient` | meetings operations |
+| `client.notebooks` | `athena_intelligence_api_sdk::api::NotebooksClient` | notebooks operations |
 | `client.query` | `athena_intelligence_api_sdk::api::QueryClient` | query operations |
 | `client.scripts` | `athena_intelligence_api_sdk::api::ScriptsClient` | scripts operations |
 | `client.semantic_model` | `athena_intelligence_api_sdk::api::SemanticModelClient` | semantic_model operations |
 | `client.sessions` | `athena_intelligence_api_sdk::api::SessionsClient` | sessions operations |
+| `client.tasks` | `athena_intelligence_api_sdk::api::TasksClient` | tasks operations |
 | `client.threads` | `athena_intelligence_api_sdk::api::ThreadsClient` | threads operations |
 | `client.toolkits` | `athena_intelligence_api_sdk::api::ToolkitsClient` | toolkits operations |
 | `client.tools` | `athena_intelligence_api_sdk::api::ToolsClient` | tools operations |
@@ -88,17 +101,16 @@ with the following sub-clients:
 | `client.asset_graph` | `athena_intelligence_api_sdk::api::AssetGraphClient` | asset_graph operations |
 | `client.calendar` | `athena_intelligence_api_sdk::api::CalendarClient` | calendar operations |
 | `client.email` | `athena_intelligence_api_sdk::api::EmailClient` | email operations |
+| `client.media_generation` | `athena_intelligence_api_sdk::api::MediaGenerationClient` | media_generation operations |
 | `client.olympus_drive` | `athena_intelligence_api_sdk::api::OlympusDriveClient` | olympus_drive operations |
 | `client.sheets` | `athena_intelligence_api_sdk::api::SheetsClient` | sheets operations |
 | `client.structured_data_extractor` | `athena_intelligence_api_sdk::api::StructuredDataExtractorClient` | structured_data_extractor operations |
 | `client.system_operations` | `athena_intelligence_api_sdk::api::SystemOperationsClient` | system_operations operations |
-| `client.tasks` | `athena_intelligence_api_sdk::api::TasksClient` | tasks operations |
+| `client.tasks` | `athena_intelligence_api_sdk::api::TasksClient2` | tasks operations |
 | `client.history` | `athena_intelligence_api_sdk::api::HistoryClient` | history operations |
 | `client.presentation` | `athena_intelligence_api_sdk::api::PresentationClient` | presentation operations |
 | `client.subscriptions` | `athena_intelligence_api_sdk::api::SubscriptionsClient` | subscriptions operations |
 | `client.workspaces` | `athena_intelligence_api_sdk::api::WorkspacesClient` | workspaces operations |
-| `client.agents` | `athena_intelligence_api_sdk::api::AgentsClient` | agents operations |
-| `client.general` | `athena_intelligence_api_sdk::api::GeneralClient` | general operations |
 
 ### 3. Key Patterns
 

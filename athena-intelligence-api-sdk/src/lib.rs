@@ -15,12 +15,11 @@
 //!     };
 //!     let client = AthenaIntelligenceApiClient::new(config).expect("Failed to build client");
 //!     client
-//!         .aop
-//!         .get_batch_status(
-//!             &"batch_0f4c3c3e-1c1a-4a3e-9a5f-0d3f1a2b3c4d".to_string(),
-//!             &GetBatchStatusQueryRequest {
-//!                 status: Some("terminal".to_string()),
-//!                 limit: Some(200),
+//!         .agents
+//!         .list(
+//!             &AgentsListQueryRequest {
+//!                 favorites_only: Some(true),
+//!                 limit: Some(50),
 //!                 ..Default::default()
 //!             },
 //!             None,

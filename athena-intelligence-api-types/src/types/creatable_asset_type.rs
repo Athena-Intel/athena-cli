@@ -18,6 +18,14 @@ pub enum CreatableAssetType {
     Figure,
     WordDocument,
     Presentation,
+    Graphic,
+    MotionGraphic,
+    Film,
+    AudioMix,
+    Design,
+    Animation,
+    Layout,
+    Grid,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -38,6 +46,14 @@ impl Serialize for CreatableAssetType {
             Self::Figure => serializer.serialize_str("figure"),
             Self::WordDocument => serializer.serialize_str("word_document"),
             Self::Presentation => serializer.serialize_str("presentation"),
+            Self::Graphic => serializer.serialize_str("graphic"),
+            Self::MotionGraphic => serializer.serialize_str("motion_graphic"),
+            Self::Film => serializer.serialize_str("film"),
+            Self::AudioMix => serializer.serialize_str("audio_mix"),
+            Self::Design => serializer.serialize_str("design"),
+            Self::Animation => serializer.serialize_str("animation"),
+            Self::Layout => serializer.serialize_str("layout"),
+            Self::Grid => serializer.serialize_str("grid"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -59,6 +75,14 @@ impl<'de> Deserialize<'de> for CreatableAssetType {
             "figure" => Ok(Self::Figure),
             "word_document" => Ok(Self::WordDocument),
             "presentation" => Ok(Self::Presentation),
+            "graphic" => Ok(Self::Graphic),
+            "motion_graphic" => Ok(Self::MotionGraphic),
+            "film" => Ok(Self::Film),
+            "audio_mix" => Ok(Self::AudioMix),
+            "design" => Ok(Self::Design),
+            "animation" => Ok(Self::Animation),
+            "layout" => Ok(Self::Layout),
+            "grid" => Ok(Self::Grid),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -79,6 +103,14 @@ impl fmt::Display for CreatableAssetType {
             Self::Figure => write!(f, "figure"),
             Self::WordDocument => write!(f, "word_document"),
             Self::Presentation => write!(f, "presentation"),
+            Self::Graphic => write!(f, "graphic"),
+            Self::MotionGraphic => write!(f, "motion_graphic"),
+            Self::Film => write!(f, "film"),
+            Self::AudioMix => write!(f, "audio_mix"),
+            Self::Design => write!(f, "design"),
+            Self::Animation => write!(f, "animation"),
+            Self::Layout => write!(f, "layout"),
+            Self::Grid => write!(f, "grid"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

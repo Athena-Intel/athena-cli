@@ -14,7 +14,7 @@ pub struct AopBatchRunIn {
     /// Optional per-run idempotency key, scoped to your account and the batch. Repeating a run with the same key (and same parameters) replays the original launch outcome instead of starting a duplicate. Defaults to `client_ref` when omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub idempotency_key: Option<String>,
-    /// Optional user inputs to append to the AOP's prompt as key-value pairs
+    /// Optional user inputs to append to the AOP's prompt as key-value pairs. An asset-selector input takes an asset id, or a file read where it is: a Databricks volume path (`/Volumes/<catalog>/<schema>/<volume>/<file>`, or `https://<workspace-host>/Volumes/...` to name the workspace) or an Azure Blob URL (`https://<account>.blob.core.windows.net/<container>/<blob>`). It is read through the caller's own Databricks or Azure Blob connection in the AOP's workspace; a SAS token on the URL is ignored and never stored. A path or URL no connection of the caller's matches is refused before the run starts, as an invalid input is.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_inputs: Option<HashMap<String, Option<String>>>,
 }

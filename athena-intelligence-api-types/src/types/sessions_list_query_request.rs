@@ -14,7 +14,7 @@ pub struct SessionsListQueryRequest {
     /// Originating channel(s) to filter by (e.g. 'web', 'api', 'agent_email'). Repeat the parameter or pass a comma-separated list.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_channel: Option<Vec<String>>,
-    /// Session kind(s) to include: 'session', 'video_session', 'desktop_session', 'mobile_session'. Repeat the parameter or pass a comma-separated list.
+    /// Session kind(s) to include: 'session', 'video_session', 'desktop_session'. Repeat the parameter or pass a comma-separated list.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_type: Option<Vec<String>>,
     /// Only include sessions belonging to this application identifier
@@ -23,9 +23,15 @@ pub struct SessionsListQueryRequest {
     /// Include branched sub-sessions (excluded by default)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_sub_sessions: Option<bool>,
-    /// Include AOP/workflow task runs (excluded by default)
+    /// Include AOP/workflow task runs and Automation runs (excluded by default)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_task_sessions: Option<bool>,
+    /// Only include sessions the calling user pinned
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub favorites_only: Option<bool>,
+    /// Only include sessions the calling user started that need them and changed in the last 30 days: paused on an approval or a question, or ended in the last seven days with a next step they have not dismissed. The response then carries needs_you_only: true; a server that predates the filter sends no such field and lists every session. At most the 500 sessions that may need the caller and changed last are read, whatever sort is asked for. A session that needs the caller only for its pull request is not found.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub needs_you_only: Option<bool>,
     /// Only include task sessions originating from this AOP asset identifier
     #[serde(skip_serializing_if = "Option::is_none")]
     pub aop_asset_id: Option<String>,
@@ -71,6 +77,8 @@ pub struct SessionsListQueryRequestBuilder {
     app_id: Option<String>,
     include_sub_sessions: Option<bool>,
     include_task_sessions: Option<bool>,
+    favorites_only: Option<bool>,
+    needs_you_only: Option<bool>,
     aop_asset_id: Option<String>,
     workspace_id: Option<String>,
     trigger_type: Option<Vec<String>>,
@@ -115,6 +123,16 @@ impl SessionsListQueryRequestBuilder {
 
     pub fn include_task_sessions(mut self, value: bool) -> Self {
         self.include_task_sessions = Some(value);
+        self
+    }
+
+    pub fn favorites_only(mut self, value: bool) -> Self {
+        self.favorites_only = Some(value);
+        self
+    }
+
+    pub fn needs_you_only(mut self, value: bool) -> Self {
+        self.needs_you_only = Some(value);
         self
     }
 
@@ -173,6 +191,8 @@ impl SessionsListQueryRequestBuilder {
             app_id: self.app_id,
             include_sub_sessions: self.include_sub_sessions,
             include_task_sessions: self.include_task_sessions,
+            favorites_only: self.favorites_only,
+            needs_you_only: self.needs_you_only,
             aop_asset_id: self.aop_asset_id,
             workspace_id: self.workspace_id,
             trigger_type: self.trigger_type,

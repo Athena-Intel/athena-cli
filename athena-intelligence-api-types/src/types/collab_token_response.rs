@@ -6,7 +6,7 @@ use super::*;
 pub struct CollabTokenResponse {
     /// Granted access: r = read + live subscribe, rw = read-write.
     pub access_type: CollabTokenResponseAccessType,
-    /// Document branch.
+    /// The branch the token opens, and the only one: `main` is the live version. Pass it on as the `branch` query parameter.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub branch: Option<String>,
     /// Keryx document id within the org.
@@ -21,6 +21,9 @@ pub struct CollabTokenResponse {
     /// REST base URL. Endpoints follow {rest_url}/{name}/v1/{org}/{doc_id} (ydoc, activity, changeset).
     #[serde(default)]
     pub rest_url: String,
+    /// Only on a spreadsheet's token, and null on every other: the license key the spreadsheet engine in the app opens with. It is the same for everyone and opens no data; it comes with the token so that no published package holds it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sheet_engine_license_key: Option<String>,
     /// Keryx capability token (yauth). Pass as the yauth query parameter on the WebSocket upgrade and REST requests. Room-bound: valid only for this asset's document.
     #[serde(default)]
     pub token: String,
@@ -44,6 +47,7 @@ pub struct CollabTokenResponseBuilder {
     expires_at_ms: Option<i64>,
     org: Option<String>,
     rest_url: Option<String>,
+    sheet_engine_license_key: Option<String>,
     token: Option<String>,
     ws_url: Option<String>,
 }
@@ -79,6 +83,11 @@ impl CollabTokenResponseBuilder {
         self
     }
 
+    pub fn sheet_engine_license_key(mut self, value: impl Into<String>) -> Self {
+        self.sheet_engine_license_key = Some(value.into());
+        self
+    }
+
     pub fn token(mut self, value: impl Into<String>) -> Self {
         self.token = Some(value.into());
         self
@@ -106,6 +115,7 @@ impl CollabTokenResponseBuilder {
             expires_at_ms: self.expires_at_ms.ok_or_else(|| BuildError::missing_field("expires_at_ms"))?,
             org: self.org.ok_or_else(|| BuildError::missing_field("org"))?,
             rest_url: self.rest_url.ok_or_else(|| BuildError::missing_field("rest_url"))?,
+            sheet_engine_license_key: self.sheet_engine_license_key,
             token: self.token.ok_or_else(|| BuildError::missing_field("token"))?,
             ws_url: self.ws_url.ok_or_else(|| BuildError::missing_field("ws_url"))?,
         })
