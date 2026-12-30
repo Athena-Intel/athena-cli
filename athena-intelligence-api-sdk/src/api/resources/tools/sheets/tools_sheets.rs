@@ -190,6 +190,9 @@ impl SheetsClient {
 
     /// Update a range of cells in an Athena spreadsheet.
     ///
+    /// With `citations`, each cited cell's source citation is stored with its
+    /// value, as the spreadsheet agent's update_sheet_range stores it.
+    ///
     /// # Arguments
     ///
     /// * `options` - Additional request options such as headers, timeout, etc.

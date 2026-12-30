@@ -10,9 +10,12 @@ pub struct UpdateDataRequest {
     /// If true, return the updated rows in the response
     #[serde(skip_serializing_if = "Option::is_none")]
     pub return_representation: Option<bool>,
-    /// Set to true to update all rows (required when no filters provided)
+    /// Set to true, with expected_rows, to update all rows (both are required when no filters are provided)
     #[serde(skip)]
     pub force: Option<bool>,
+    /// How many rows the table has. Only for a request with force=true and no filters, which runs only when this is the exact count
+    #[serde(skip)]
+    pub expected_rows: Option<i64>,
 }
 
 impl UpdateDataRequest {
@@ -27,6 +30,7 @@ pub struct UpdateDataRequestBuilder {
     data: Option<HashMap<String, serde_json::Value>>,
     return_representation: Option<bool>,
     force: Option<bool>,
+    expected_rows: Option<i64>,
 }
 
 impl UpdateDataRequestBuilder {
@@ -45,6 +49,11 @@ impl UpdateDataRequestBuilder {
         self
     }
 
+    pub fn expected_rows(mut self, value: i64) -> Self {
+        self.expected_rows = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`UpdateDataRequest`].
     /// This method will fail if any of the following fields are not set:
     /// - [`data`](UpdateDataRequestBuilder::data)
@@ -53,6 +62,7 @@ impl UpdateDataRequestBuilder {
             data: self.data.ok_or_else(|| BuildError::missing_field("data"))?,
             return_representation: self.return_representation,
             force: self.force,
+            expected_rows: self.expected_rows,
         })
     }
 }

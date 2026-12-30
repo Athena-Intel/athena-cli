@@ -10,7 +10,7 @@ pub struct SemanticModelQueryRequestIn {
     /// Optional filters
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filters: Option<Vec<HashMap<String, serde_json::Value>>>,
-    /// Maximum rows to return (default 100). When the result was cut at this limit the response sets "truncated": true.
+    /// Maximum rows to return (1-5000, default 100). When the result was cut at this limit the response sets "truncated": true.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
     /// List of measure identifiers, e.g. ["orders.total_revenue"]
@@ -22,6 +22,12 @@ pub struct SemanticModelQueryRequestIn {
     /// Optional Cube time dimension configs, e.g. [{"dimension": "orders.created_at", "granularity": "month", "dateRange": ["2026-01-01", "2026-06-30"]}]. The camelCase spelling "timeDimensions" (Cube's own, and the one the rest of Athena uses) is accepted as well.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub time_dimensions: Option<Vec<HashMap<String, serde_json::Value>>>,
+    /// A tz database name (e.g. "America/New_York") whose calendar says which day today is, for date ranges in words. The range is still the UTC days it names. With this or "week_start", words such as "this week", "last 7 days" and "from 6 days ago to now" are read into dates, and a word that cannot be read is refused.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub time_zone: Option<String>,
+    /// The day a week begins on for date ranges in words. Monday when omitted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub week_start: Option<SemanticModelQueryRequestInWeekStart>,
 }
 
 impl SemanticModelQueryRequestIn {
@@ -39,6 +45,8 @@ pub struct SemanticModelQueryRequestInBuilder {
     measures: Option<Vec<String>>,
     order: Option<Vec<SemanticModelQueryRequestInOrderItem>>,
     time_dimensions: Option<Vec<HashMap<String, serde_json::Value>>>,
+    time_zone: Option<String>,
+    week_start: Option<SemanticModelQueryRequestInWeekStart>,
 }
 
 impl SemanticModelQueryRequestInBuilder {
@@ -72,6 +80,16 @@ impl SemanticModelQueryRequestInBuilder {
         self
     }
 
+    pub fn time_zone(mut self, value: impl Into<String>) -> Self {
+        self.time_zone = Some(value.into());
+        self
+    }
+
+    pub fn week_start(mut self, value: SemanticModelQueryRequestInWeekStart) -> Self {
+        self.week_start = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`SemanticModelQueryRequestIn`].
     /// This method will fail if any of the following fields are not set:
     /// - [`measures`](SemanticModelQueryRequestInBuilder::measures)
@@ -83,6 +101,8 @@ impl SemanticModelQueryRequestInBuilder {
             measures: self.measures.ok_or_else(|| BuildError::missing_field("measures"))?,
             order: self.order,
             time_dimensions: self.time_dimensions,
+            time_zone: self.time_zone,
+            week_start: self.week_start,
         })
     }
 }

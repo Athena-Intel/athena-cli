@@ -14,6 +14,9 @@ pub struct MoveAssetResponseOut {
     /// ID of the new parent folder, or null for workspace root
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_folder_id: Option<String>,
+    /// What a move into a shared drive ended, of the asset and everything in it: the drive's members open it there, and it can be shared again from the drive. Null when the move ended no share
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares_ended: Option<EndedSharesOut>,
     /// Title of the moved asset
     #[serde(default)]
     pub title: String,
@@ -34,6 +37,7 @@ pub struct MoveAssetResponseOutBuilder {
     asset_id: Option<String>,
     asset_type: Option<String>,
     parent_folder_id: Option<String>,
+    shares_ended: Option<EndedSharesOut>,
     title: Option<String>,
     workspace_id: Option<String>,
 }
@@ -51,6 +55,11 @@ impl MoveAssetResponseOutBuilder {
 
     pub fn parent_folder_id(mut self, value: impl Into<String>) -> Self {
         self.parent_folder_id = Some(value.into());
+        self
+    }
+
+    pub fn shares_ended(mut self, value: EndedSharesOut) -> Self {
+        self.shares_ended = Some(value);
         self
     }
 
@@ -74,6 +83,7 @@ impl MoveAssetResponseOutBuilder {
             asset_id: self.asset_id.ok_or_else(|| BuildError::missing_field("asset_id"))?,
             asset_type: self.asset_type.ok_or_else(|| BuildError::missing_field("asset_type"))?,
             parent_folder_id: self.parent_folder_id,
+            shares_ended: self.shares_ended,
             title: self.title.ok_or_else(|| BuildError::missing_field("title"))?,
             workspace_id: self.workspace_id,
         })

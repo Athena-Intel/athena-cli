@@ -95,7 +95,7 @@ impl EmailClient {
     /// JSON response from the API
     pub async fn search(
         &self,
-        request: &SearchQueryRequest,
+        request: &ToolsEmailSearchQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<EmailSearchResponseOut, ApiError> {
         self.http_client

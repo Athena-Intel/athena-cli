@@ -8,7 +8,7 @@ use super::*;
 /// against the FigureSpec union, the same check ``createFigureTyped`` runs.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct PublicFigureConfigIn {
-    /// Alt text (image figures)
+    /// Words for the figure's picture, for a reader who cannot see it. Kept for every kind of figure.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub alt_text: Option<String>,
     /// chart / mixed only: the chart spec

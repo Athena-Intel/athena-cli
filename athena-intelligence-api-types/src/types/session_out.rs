@@ -20,6 +20,12 @@ pub struct SessionOut {
     /// Application identifier the session belongs to, when set
     #[serde(skip_serializing_if = "Option::is_none")]
     pub app_id: Option<String>,
+    /// What the session asks of the calling user, derived by the server: 'needs_you', 'working', 'ready', 'watching', 'done' or 'error'
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attention: Option<String>,
+    /// What produced `attention`: 'interrupt' (an approval or a question the run is paused on), 'run', 'pull_request', 'follow_up', 'termination', 'wake' or 'handoff' (the agent's closing next step), or null when nothing did
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attention_source: Option<String>,
     /// Asset ID of the collab agent the session was created with, when one was bound; null for stock-agent sessions
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collab_agent_id: Option<String>,
@@ -36,6 +42,9 @@ pub struct SessionOut {
     /// Unique identifier of the session asset (e.g., 'asset_abc123')
     #[serde(default)]
     pub id: String,
+    /// Whether the calling user pinned the session
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_favorited: Option<bool>,
     /// Whether this is a branched sub-session of another session
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_sub_session: Option<bool>,
@@ -48,6 +57,9 @@ pub struct SessionOut {
     /// Model the session ran with, when set
     #[serde(skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    /// What a session that asks for something needs next, in plain words of at most 80 characters, or null when it asks for nothing
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_action: Option<String>,
     /// Number of messages in the session, when tracked
     #[serde(skip_serializing_if = "Option::is_none")]
     pub num_messages: Option<i64>,
@@ -60,7 +72,7 @@ pub struct SessionOut {
     /// Canonical user-facing session status: idle, active, needs_input, or error
     #[serde(default)]
     pub session_status_v2: String,
-    /// Kind of session: 'session' (chat), 'video_session', 'desktop_session', or 'mobile_session'
+    /// Kind of session: 'session' (chat), 'video_session', or 'desktop_session'
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_type: Option<String>,
     /// Channel the session originated from (e.g., 'web', 'api', 'agent_email', 'agent_slack', 'agent_sms')
@@ -75,7 +87,7 @@ pub struct SessionOut {
     /// Display title of the session
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// Total LLM cost of the session in USD, when tracked
+    /// Total LLM cost of the session in USD, when tracked. Null unless the caller is Athena staff or an owner or manager of the session's workspace. Already includes the workspace's LLM cost multiplier, applied once to the provider's rate; never apply it again. Sessions priced before the in-house token ledger carry their legacy figure, without it. See docs/SESSION_TOKEN_USAGE_AND_TOKEN_COST_GUIDE.md#which-cost-field-do-i-sum.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_cost_usd: Option<f64>,
     /// Trigger that started an AOP/workflow run, such as schedule or api
@@ -104,15 +116,19 @@ pub struct SessionOutBuilder {
     aop_execution_error: Option<String>,
     aop_execution_succeeded: Option<bool>,
     app_id: Option<String>,
+    attention: Option<String>,
+    attention_source: Option<String>,
     collab_agent_id: Option<String>,
     created_at: Option<DateTime<FixedOffset>>,
     created_by_id: Option<String>,
     failure_reason_v2: Option<String>,
     id: Option<String>,
+    is_favorited: Option<bool>,
     is_sub_session: Option<bool>,
     is_unread: Option<bool>,
     last_message_preview: Option<String>,
     model: Option<String>,
+    next_action: Option<String>,
     num_messages: Option<i64>,
     parent_session_id: Option<String>,
     run_status_v2: Option<String>,
@@ -154,6 +170,16 @@ impl SessionOutBuilder {
         self
     }
 
+    pub fn attention(mut self, value: impl Into<String>) -> Self {
+        self.attention = Some(value.into());
+        self
+    }
+
+    pub fn attention_source(mut self, value: impl Into<String>) -> Self {
+        self.attention_source = Some(value.into());
+        self
+    }
+
     pub fn collab_agent_id(mut self, value: impl Into<String>) -> Self {
         self.collab_agent_id = Some(value.into());
         self
@@ -179,6 +205,11 @@ impl SessionOutBuilder {
         self
     }
 
+    pub fn is_favorited(mut self, value: bool) -> Self {
+        self.is_favorited = Some(value);
+        self
+    }
+
     pub fn is_sub_session(mut self, value: bool) -> Self {
         self.is_sub_session = Some(value);
         self
@@ -196,6 +227,11 @@ impl SessionOutBuilder {
 
     pub fn model(mut self, value: impl Into<String>) -> Self {
         self.model = Some(value.into());
+        self
+    }
+
+    pub fn next_action(mut self, value: impl Into<String>) -> Self {
+        self.next_action = Some(value.into());
         self
     }
 
@@ -278,15 +314,19 @@ impl SessionOutBuilder {
             aop_execution_error: self.aop_execution_error,
             aop_execution_succeeded: self.aop_execution_succeeded,
             app_id: self.app_id,
+            attention: self.attention,
+            attention_source: self.attention_source,
             collab_agent_id: self.collab_agent_id,
             created_at: self.created_at.ok_or_else(|| BuildError::missing_field("created_at"))?,
             created_by_id: self.created_by_id,
             failure_reason_v2: self.failure_reason_v2,
             id: self.id.ok_or_else(|| BuildError::missing_field("id"))?,
+            is_favorited: self.is_favorited,
             is_sub_session: self.is_sub_session,
             is_unread: self.is_unread,
             last_message_preview: self.last_message_preview,
             model: self.model,
+            next_action: self.next_action,
             num_messages: self.num_messages,
             parent_session_id: self.parent_session_id,
             run_status_v2: self.run_status_v2,

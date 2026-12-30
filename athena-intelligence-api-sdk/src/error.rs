@@ -2,17 +2,23 @@ use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum ApiError {
-    #[error("UnprocessableEntityError: Unprocessable entity - {message}")]
-    UnprocessableEntityError {
+    #[error("BadRequestError: Bad request - {message}")]
+    BadRequestError {
         message: String,
         field: Option<String>,
-        validation_error: Option<String>,
+        details: Option<String>,
     },
     #[error("ForbiddenError: Access forbidden - {message}")]
     ForbiddenError {
         message: String,
         resource: Option<String>,
         required_permission: Option<String>,
+    },
+    #[error("UnprocessableEntityError: Unprocessable entity - {message}")]
+    UnprocessableEntityError {
+        message: String,
+        field: Option<String>,
+        validation_error: Option<String>,
     },
     #[error("NotFoundError: Resource not found - {message}")]
     NotFoundError {
@@ -25,12 +31,8 @@ pub enum ApiError {
         message: String,
         conflict_type: Option<String>,
     },
-    #[error("BadRequestError: Bad request - {message}")]
-    BadRequestError {
-        message: String,
-        field: Option<String>,
-        details: Option<String>,
-    },
+    #[error("ServiceUnavailableError: {message}")]
+    ServiceUnavailableError { message: String },
     #[error("UnauthorizedError: Authentication failed - {message}")]
     UnauthorizedError {
         message: String,
@@ -41,26 +43,26 @@ pub enum ApiError {
         message: String,
         error_id: Option<String>,
     },
-    #[error("ServiceUnavailableError: {message}")]
-    ServiceUnavailableError { message: String },
-    #[error("GoneError: {message}")]
-    GoneError { message: String },
-    #[error("BadGatewayError: {message}")]
-    BadGatewayError { message: String },
-    #[error("ContentTooLargeError: {message}")]
-    ContentTooLargeError { message: String },
     #[error("TooManyRequestsError: Rate limit exceeded - {message}")]
     TooManyRequestsError {
         message: String,
         retry_after_seconds: Option<u64>,
         limit_type: Option<String>,
     },
-    #[error("UnsupportedMediaTypeError: {message}")]
-    UnsupportedMediaTypeError { message: String },
-    #[error("NotImplementedError: {message}")]
-    NotImplementedError { message: String },
+    #[error("GoneError: {message}")]
+    GoneError { message: String },
+    #[error("BadGatewayError: {message}")]
+    BadGatewayError { message: String },
+    #[error("ContentTooLargeError: {message}")]
+    ContentTooLargeError { message: String },
     #[error("GatewayTimeoutError: {message}")]
     GatewayTimeoutError { message: String },
+    #[error("UpgradeRequiredError: {message}")]
+    UpgradeRequiredError { message: String },
+    #[error("NotImplementedError: {message}")]
+    NotImplementedError { message: String },
+    #[error("UnsupportedMediaTypeError: {message}")]
+    UnsupportedMediaTypeError { message: String },
     #[error("HTTP error {status}: {message}")]
     Http { status: u16, message: String },
     #[error("Network error: {0}")]
@@ -86,11 +88,11 @@ pub enum ApiError {
 impl ApiError {
     pub fn from_response(status_code: u16, body: Option<&str>) -> Self {
         match status_code {
-            422 => {
-                // Parse error body for UnprocessableEntityError;
+            400 => {
+                // Parse error body for BadRequestError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::UnprocessableEntityError {
+                        return Self::BadRequestError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
@@ -99,16 +101,16 @@ impl ApiError {
                             field: parsed
                                 .get("field")
                                 .and_then(|v| v.as_str().map(|s| s.to_string())),
-                            validation_error: parsed
-                                .get("validationError")
+                            details: parsed
+                                .get("details")
                                 .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
-                return Self::UnprocessableEntityError {
+                return Self::BadRequestError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     field: None,
-                    validation_error: None,
+                    details: None,
                 };
             }
             403 => {
@@ -134,6 +136,31 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     resource: None,
                     required_permission: None,
+                };
+            }
+            422 => {
+                // Parse error body for UnprocessableEntityError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::UnprocessableEntityError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            field: parsed
+                                .get("field")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                            validation_error: parsed
+                                .get("validationError")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::UnprocessableEntityError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    field: None,
+                    validation_error: None,
                 };
             }
             404 => {
@@ -182,29 +209,21 @@ impl ApiError {
                     conflict_type: None,
                 };
             }
-            400 => {
-                // Parse error body for BadRequestError;
+            503 => {
+                // Parse error body for ServiceUnavailableError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::BadRequestError {
+                        return Self::ServiceUnavailableError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
-                            field: parsed
-                                .get("field")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
-                            details: parsed
-                                .get("details")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
-                return Self::BadRequestError {
+                return Self::ServiceUnavailableError {
                     message: body.unwrap_or("Unknown error").to_string(),
-                    field: None,
-                    details: None,
                 };
             }
             401 => {
@@ -249,21 +268,29 @@ impl ApiError {
                     error_id: None,
                 };
             }
-            503 => {
-                // Parse error body for ServiceUnavailableError;
+            429 => {
+                // Parse error body for TooManyRequestsError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::ServiceUnavailableError {
+                        return Self::TooManyRequestsError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
+                            retry_after_seconds: parsed
+                                .get("retryAfterSeconds")
+                                .and_then(|v| v.as_u64()),
+                            limit_type: parsed
+                                .get("limitType")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
-                return Self::ServiceUnavailableError {
+                return Self::TooManyRequestsError {
                     message: body.unwrap_or("Unknown error").to_string(),
+                    retry_after_seconds: None,
+                    limit_type: None,
                 };
             }
             410 => {
@@ -317,36 +344,28 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }
-            429 => {
-                // Parse error body for TooManyRequestsError;
+            504 => {
+                // Parse error body for GatewayTimeoutError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::TooManyRequestsError {
+                        return Self::GatewayTimeoutError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
-                            retry_after_seconds: parsed
-                                .get("retryAfterSeconds")
-                                .and_then(|v| v.as_u64()),
-                            limit_type: parsed
-                                .get("limitType")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
-                return Self::TooManyRequestsError {
+                return Self::GatewayTimeoutError {
                     message: body.unwrap_or("Unknown error").to_string(),
-                    retry_after_seconds: None,
-                    limit_type: None,
                 };
             }
-            415 => {
-                // Parse error body for UnsupportedMediaTypeError;
+            426 => {
+                // Parse error body for UpgradeRequiredError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::UnsupportedMediaTypeError {
+                        return Self::UpgradeRequiredError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
@@ -355,7 +374,7 @@ impl ApiError {
                         };
                     }
                 }
-                return Self::UnsupportedMediaTypeError {
+                return Self::UpgradeRequiredError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }
@@ -376,11 +395,11 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }
-            504 => {
-                // Parse error body for GatewayTimeoutError;
+            415 => {
+                // Parse error body for UnsupportedMediaTypeError;
                 if let Some(body_str) = body {
                     if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::GatewayTimeoutError {
+                        return Self::UnsupportedMediaTypeError {
                             message: parsed
                                 .get("message")
                                 .and_then(|v| v.as_str())
@@ -389,7 +408,7 @@ impl ApiError {
                         };
                     }
                 }
-                return Self::GatewayTimeoutError {
+                return Self::UnsupportedMediaTypeError {
                     message: body.unwrap_or("Unknown error").to_string(),
                 };
             }

@@ -4,6 +4,9 @@ use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct ShareAssetRequestIn {
+    /// The application asset the share is made from. The notification email then opens the asset in that application, at its address with '?asset_id=', for a recipient who can open the application in the asset's workspace, as you must be able to. Otherwise the email opens Athena, and the answer does not say so.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub application_asset_id: Option<String>,
     /// Controls child-sharing when sharing a container asset (folder, collection, or project). true: also share the container's children owned by the current user. false: container only, skip children. null (default): folders share all accessible children; collections and projects are container-only (their cascade is opt-in via true).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_folder_contents: Option<bool>,
@@ -27,6 +30,7 @@ impl ShareAssetRequestIn {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct ShareAssetRequestInBuilder {
+    application_asset_id: Option<String>,
     include_folder_contents: Option<bool>,
     message: Option<String>,
     notify: Option<bool>,
@@ -34,6 +38,11 @@ pub struct ShareAssetRequestInBuilder {
 }
 
 impl ShareAssetRequestInBuilder {
+    pub fn application_asset_id(mut self, value: impl Into<String>) -> Self {
+        self.application_asset_id = Some(value.into());
+        self
+    }
+
     pub fn include_folder_contents(mut self, value: bool) -> Self {
         self.include_folder_contents = Some(value);
         self
@@ -59,6 +68,7 @@ impl ShareAssetRequestInBuilder {
     /// - [`recipients`](ShareAssetRequestInBuilder::recipients)
     pub fn build(self) -> Result<ShareAssetRequestIn, BuildError> {
         Ok(ShareAssetRequestIn {
+            application_asset_id: self.application_asset_id,
             include_folder_contents: self.include_folder_contents,
             message: self.message,
             notify: self.notify,

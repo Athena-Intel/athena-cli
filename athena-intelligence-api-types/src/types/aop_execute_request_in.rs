@@ -14,7 +14,7 @@ pub struct AopExecuteRequestIn {
     /// Optional spend cap for this execution: max_model_calls (top-level and sub-agent model calls) and/or max_cost_usd (provider cost at Athena's model pricing). When a limit is reached the run stops before the next model call, ends with athena_termination_reason=run_budget, and the AOP execution settles as not succeeded. Absent = no cap beyond the agent's step limit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run_budget: Option<RunBudget>,
-    /// Optional user inputs to append to the AOP's prompt as key-value pairs
+    /// Optional user inputs to append to the AOP's prompt as key-value pairs. An asset-selector input takes an asset id, or a file read where it is: a Databricks volume path (`/Volumes/<catalog>/<schema>/<volume>/<file>`, or `https://<workspace-host>/Volumes/...` to name the workspace) or an Azure Blob URL (`https://<account>.blob.core.windows.net/<container>/<blob>`). It is read through the caller's own Databricks or Azure Blob connection in the AOP's workspace; a SAS token on the URL is ignored and never stored. A path or URL no connection of the caller's matches is refused before the run starts, as an invalid input is.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_inputs: Option<HashMap<String, Option<String>>>,
 }

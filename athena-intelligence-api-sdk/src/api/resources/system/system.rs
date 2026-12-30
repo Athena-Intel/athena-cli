@@ -142,7 +142,7 @@ impl SystemClient {
     pub async fn get(
         &self,
         project_id: &str,
-        request: &GetQueryRequest,
+        request: &SystemGetQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<ProjectSystemOut, ApiError> {
         self.http_client
